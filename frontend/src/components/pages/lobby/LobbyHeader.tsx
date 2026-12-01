@@ -49,6 +49,7 @@ export function LobbyHeader({ query, onQueryChange, onCreate, onImport, importin
     <PageHeader
       actions={
         <>
+          <Link href="/app/director" className={buttonVariants({ variant: "ghost" })}>导演助手</Link>
           <Link href={ROUTE_APP_ASSETS} className={buttonVariants({ variant: "ghost" })}>
             <Library aria-hidden data-icon="inline-start" />
             {t("assets:library_title")}

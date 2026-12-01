@@ -5,6 +5,7 @@ import { Route, Switch, Redirect, useParams } from "wouter";
 import { useTranslation } from "react-i18next";
 import { StudioLayout } from "@/components/layout";
 import { StudioCanvasRouter } from "@/components/canvas/StudioCanvasRouter";
+import { DirectorPage } from "@/components/pages/DirectorPage";
 import { ProjectsPage } from "@/components/pages/ProjectsPage";
 import { LoginPage } from "@/components/pages/LoginPage";
 import { NotFoundPage } from "@/components/pages/NotFoundPage";
@@ -233,6 +234,8 @@ export function AppRoutes() {
           <Route path={ROUTE_APP}>
             <Redirect to={ROUTE_APP_PROJECTS} />
           </Route>
+
+          <Route path="/app/director"><AuthGuard><DirectorPage /></AuthGuard></Route>
 
           {/* Projects list */}
           <Route path={ROUTE_APP_PROJECTS}>

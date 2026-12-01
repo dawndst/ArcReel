@@ -1,3 +1,4 @@
+import { DirectorPage } from "@/components/pages/DirectorPage";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { usePanelRef, type LayoutChangedMeta, type PanelSize } from "react-resizable-panels";
@@ -66,6 +67,8 @@ export function StudioLayout({ children }: StudioLayoutProps) {
   useTaskRefresh(sseProjectName, !isEffectivelyDemo);
   useProjectEventsSSE(sseProjectName);
 
+  const selectedScene = useAppStore((s) => s.directorScene);
+  const director = selectedScene?.project === currentProjectName ? selectedScene : null;
   const compact = useCompactTier();
   const storeOpen = useAppStore((s) => s.assistantPanelOpen);
   const toggleAssistantPanel = useAppStore((s) => s.toggleAssistantPanel);
@@ -185,10 +188,12 @@ export function StudioLayout({ children }: StudioLayoutProps) {
 
   // 焦点在面板内时收起面板，焦点回到顶栏的「Agent」开关，不落到页面开头
   const restoreFocusRef = useRef(false);
+  const directorTriggerRef = useRef<string | null>(null);
   useEffect(
     () =>
       useAppStore.subscribe((state, prev) => {
         if (prev.assistantPanelOpen && !state.assistantPanelOpen) {
+          directorTriggerRef.current = prev.directorScene ? `director-trigger-${prev.directorScene.id}` : null;
           restoreFocusRef.current = agentFrameRef.current?.contains(document.activeElement) ?? false;
         }
       }),
@@ -197,7 +202,8 @@ export function StudioLayout({ children }: StudioLayoutProps) {
   useLayoutEffect(() => {
     if (agentOpen || !restoreFocusRef.current) return;
     restoreFocusRef.current = false;
-    document.getElementById(AGENT_PANEL_TOGGLE_ID)?.focus();
+    const trigger = directorTriggerRef.current && document.getElementById(directorTriggerRef.current);
+    (trigger || document.getElementById(AGENT_PANEL_TOGGLE_ID))?.focus();
   }, [agentOpen]);
 
   // 紧凑档的覆盖层是非模态的：焦点在面板内时 Esc 收起面板。监听挂在 document 的冒泡阶段，面板内的控件先处理自己的 Esc
@@ -283,7 +289,7 @@ export function StudioLayout({ children }: StudioLayoutProps) {
           <aside
             ref={agentFrameRef}
             id={AGENT_PANEL_ID}
-            aria-label={t("agent_panel_label")}
+            aria-label={director ? "导演助手" : t("agent_panel_label")}
             inert={!agentOpen}
             className={cn(
               "@container-size/agent relative h-full w-full min-w-80 transition-opacity duration-fast",
@@ -291,7 +297,12 @@ export function StudioLayout({ children }: StudioLayoutProps) {
               !agentOpen && "invisible opacity-0",
             )}
           >
-            {demoMode ? <DemoAssistantPanel /> : <AgentCopilot />}
+            {demoMode ? <DemoAssistantPanel /> : <>
+              <div className={director ? "hidden" : "contents"}><AgentCopilot /></div>
+              {director && <div className="h-full min-h-0 overflow-hidden">
+                <DirectorPage key={director.id} scene={director} onClose={() => useAppStore.getState().setAssistantPanelOpen(false)} />
+              </div>}
+            </>}
           </aside>
         </ResizablePanel>
       </ResizablePanelGroup>

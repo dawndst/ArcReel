@@ -83,6 +83,7 @@ from server.routers import (
     custom_endpoints,
     custom_providers,
     derivative_uploads,
+    director,
     edit_timelines,
     end_frames,
     episode_drafts,
@@ -698,8 +699,11 @@ app.include_router(
     dependencies=[Depends(get_current_user), Depends(require_project_migration_ok)],
     tags=["项目回收站"],
 )
+app.include_router(director.router, prefix="/api/v1", tags=["导演助手"])
 app.include_router(episodes_view.router, prefix="/api/v1", dependencies=[Depends(get_current_user)], tags=["分集视图"])
-app.include_router(novel_workflow.router, prefix="/api/v1", dependencies=[Depends(get_current_user)], tags=["章节与主线事件"])
+app.include_router(
+    novel_workflow.router, prefix="/api/v1", dependencies=[Depends(get_current_user)], tags=["章节与主线事件"]
+)
 app.include_router(
     episode_management.router, prefix="/api/v1", dependencies=[Depends(get_current_user)], tags=["集管理"]
 )

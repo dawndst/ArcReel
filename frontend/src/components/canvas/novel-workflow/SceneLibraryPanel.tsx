@@ -1,3 +1,4 @@
+import { useAppStore } from "@/stores/app-store";
 import { ShotRhythmStrip } from "./ShotRhythmStrip";
 import { type DecideDialogue } from "./DialogueCoveragePanel";
 import { DialogueAttribution } from "./DialogueAttribution";
@@ -67,6 +68,11 @@ export function SceneLibraryPanel({ batches, notes, disabled, selection, setSele
         {batch.scenes.filter((scene) => isNumberSearch ? [sceneLabels.get(scene.id), ...scene.shots.map((shot) => shotLabels.get(shot.id))].some((label) => label?.toLowerCase() === query) : JSON.stringify(scene).toLowerCase().includes(query)).map((scene) => <article key={scene.id} aria-label={`${sceneLabels.get(scene.id)} · ${scene.title}`} className="overflow-hidden rounded-xl border border-border bg-muted/30 shadow-sm">
           <div className="space-y-3 border-b border-primary/20 bg-secondary p-4">
             <div className="flex items-center justify-between gap-3"><span className="rounded bg-primary px-2.5 py-1 font-mono text-sm font-bold text-primary-foreground">{sceneLabels.get(scene.id)}</span><span className="text-xs font-semibold text-muted-foreground">{t("nw_scene_shot_count", { count: scene.shots.length })}</span></div>
+            <button id={`director-trigger-${scene.id}`} className="text-sm font-semibold text-primary underline" onClick={() => {
+              const context = { 场号: sceneLabels.get(scene.id), 场名: scene.title, 地点: scene.location, 时间: scene.time, 目的: scene.purpose,
+                镜头: scene.shots.map(shot => ({ 编号: shotLabels.get(shot.id), 标题: shot.title, 分段: shot.segments, 原文依据: shot.evidence.quote, 制作资料: shot.production })) };
+              useAppStore.getState().openDirectorScene({ project: projectName, id: scene.id, label: [context.场号, scene.title].join(" · "), prompt: JSON.stringify(context, null, 2) });
+            }}>用导演助手处理本场</button>
             <label className="flex items-center gap-3 text-lg font-bold"><input type="checkbox" aria-label={t("nw_select_scene", { title: scene.title })} disabled={disabled || batch.stale} checked={scene.shots.every((s) => selection.includes(s.id))} onChange={() => toggle(scene.shots.map((s) => s.id))} />{scene.title}</label>
             <p className="text-sm font-semibold text-muted-foreground">{scene.location} · {scene.time}</p><p className="border-t border-primary/15 pt-3 text-sm leading-7">{scene.purpose}</p>{scene.suggested_omission && <p className="text-xs text-muted-foreground">{t("nw_scene_omission_suggestion", {reason: scene.suggested_omission})}</p>}
           </div>

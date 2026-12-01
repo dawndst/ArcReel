@@ -98,6 +98,8 @@ interface AppState {
 
   // Agent 面板：默认展开，用户手动开合（toggleAssistantPanel）后记住选择；
   // 程序打开（setAssistantPanelOpen，如把指令预填进输入框）只影响本次，不覆盖用户的选择。
+  directorScene: { project?: string; label: string; prompt: string; id: string } | null;
+  openDirectorScene: (scene: NonNullable<AppState["directorScene"]>) => void;
   assistantPanelOpen: boolean;
   toggleAssistantPanel: () => void;
   setAssistantPanelOpen: (open: boolean) => void;
@@ -250,14 +252,16 @@ export const useAppStore = create<AppState>((set, get) => ({
     })),
   clearWorkspaceNotifications: () => set({ workspaceNotifications: [] }),
 
+  directorScene: null,
+  openDirectorScene: (directorScene) => set({ directorScene, assistantPanelOpen: true }),
   assistantPanelOpen: readPersistedAssistantPanelOpen() ?? true,
   toggleAssistantPanel: () =>
     set((s) => {
       const open = !s.assistantPanelOpen;
       persistAssistantPanelOpen(open);
-      return { assistantPanelOpen: open };
+      return { assistantPanelOpen: open, directorScene: null };
     }),
-  setAssistantPanelOpen: (open) => set({ assistantPanelOpen: open }),
+  setAssistantPanelOpen: (open) => set({ assistantPanelOpen: open, directorScene: null }),
   assistantPanelWidth: readPersistedAssistantPanelWidth(),
   setAssistantPanelWidth: (width) =>
     set({ assistantPanelWidth: clampAssistantPanelWidth(width) }),
